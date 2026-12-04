@@ -30,53 +30,70 @@ public class ContaBancaria {
 
 
     public void depositar(double valor) {
-        if (valor > 0) {
-            this.saldo += valor;
-            System.out.println(valor + "€ depositados na conta " + this.iban);
-        } else {
-            System.out.println("O valor a depositar deve ser superior a zero.");
+        if (valor <= 0) {
+            System.out.println("Erro: O valor a depositar deve ser superior a zero.");
+            return;
         }
+        this.saldo += valor;
+        System.out.printf("%.2f€ depositados na conta %s.%n", valor, this.iban);
     }
 
     public void levantar(double valor) {
-        if (valor <= this.saldo) {
-            this.saldo -= valor;
-            System.out.println(valor + "€ levantados da conta " + this.iban);
-        } else {
-            System.out.println("Saldo insuficiente na conta " + this.iban + ". Levantamento de " + valor + "€ foi recusado");
+        if (valor <= 0) {
+            System.out.println("Erro: O valor a levantar deve ser superior a zero.");
+            return;
         }
+        if (valor > this.saldo) {
+            System.out.printf("Erro: Saldo insuficiente na conta %s. Levantamento de %.2f€ recusado.%n", this.iban, valor);
+            return;
+        }
+        this.saldo -= valor;
+        System.out.printf("%.2f€ levantados da conta %s.%n", valor, this.iban);
     }
 
-    // Método para transferir
+
     public void transferencia(ContaBancaria contaDestino, double valor) {
-        if (valor <= this.saldo) {
-            this.saldo -= valor;
-            contaDestino.saldo += valor;
-            System.out.println(valor + "€ transferidos da conta " + this.iban + " para a conta " + contaDestino.iban);
-        } else {
-            System.out.println("Saldo insuficiente na conta " + this.iban + ". Transferência de " + valor + "€ para a conta " + contaDestino.iban + " foi recusado");
+        if (contaDestino == null) {
+            System.out.println("Erro: A conta de destino não existe.");
+            return;
+        }
+        if (this == contaDestino || this.iban.equals(contaDestino.getIban())) {
+            System.out.println("Erro: Não é possível transferir para a própria conta.");
+            return;
+        }
+        if (valor <= 0) {
+            System.out.println("Erro: O valor da transferência deve ser superior a zero.");
+            return;
+        }
+        if (valor > this.saldo) {
+            System.out.printf("Erro: Saldo insuficiente na conta %s. Transferência de %.2f€ recusada.%n", this.iban, valor);
+            return;
         }
 
+        this.saldo -= valor;
+        contaDestino.saldo += valor;
+        System.out.printf("%.2f€ transferidos da conta %s para a conta %s.%n", valor, this.iban, contaDestino.iban);
     }
     public void pedirEmprestimo(double valorPedido) {
-        // Verificar se já existe dívida
+        if (valorPedido <= 0) {
+            System.out.println("Erro: O valor do empréstimo deve ser superior a zero.");
+            return;
+        }
         if (this.valorDivida > 0) {
             System.out.println("Erro: Pedido recusado porque já tem uma dívida ativa.");
             return;
         }
 
-        // limite máximo permitido
         double limiteEmprestimo = this.saldo * this.margemEmprestimo;
 
-        // Verificar se o valor pedido ultrapassa o limite
         if (valorPedido > limiteEmprestimo) {
-            System.out.println("Erro: Pedido recusado porque o valor pedido é muito alto (limite máximo: " + limiteEmprestimo + " €).");
-        } else {
-            // Conceder o empréstimo: atualiza saldo e dívida
-            this.saldo += valorPedido;
-            this.valorDivida += valorPedido;
-            System.out.println("Sucesso: Empréstimo de " + valorPedido + " € concedido.");
+            System.out.printf("Erro: Pedido recusado porque o valor pedido é muito alto (limite máximo: %.2f€).%n", limiteEmprestimo);
+            return;
         }
+
+        this.saldo += valorPedido;
+        this.valorDivida += valorPedido;
+        System.out.printf("Sucesso: Empréstimo de %.2f€ concedido.%n", valorPedido);
     }
     public void amortizarEmprestimo(double valor){
 
